@@ -1,0 +1,24 @@
+<launch>
+  <arg name="world" default="$(find beginner_tutorials)/worlds/week3.world"/>
+
+  <!-- 用自己保存的 world 启动 Gazebo（use_sim_time 默认 true，符合任务4） -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="true"/>
+  </include>
+
+  <!-- xacro 生成 URDF 放进参数服务器 -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro $(find beginner_tutorials)/urdf/four_wheel_car.urdf.xacro"/>
+
+  <!-- 发布 base_link→各车轮 的 TF -->
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher">
+    <param name="publish_frequency" value="50.0"/>
+  </node>
+
+  <!-- 把车模 spawn 进 Gazebo，z=0.09 让轮子刚好着地 -->
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_car" output="screen"
+        args="-urdf -param robot_description -model four_wheel_car -x 0 -y 0 -z 0.09"/>
+</launch>
